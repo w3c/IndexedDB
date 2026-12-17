@@ -1696,9 +1696,9 @@ store.delete(IDBKeyRange.lowerBound(0));
 store.put("d"); // Will get key 4
 ```
 
-Inserting an item with an explicit key affects the key generator if,
-and only if, the key is numeric and higher than the last generated
-key.
+An explicit numeric key advances the key generator if and only if its value,
+capped at 2<sup>53</sup> and rounded down, is at least the generator's
+[=key generator/current number=]. Other key types do not advance the generator.
 
 ```js
 store = db.createObjectStore("store1", { autoIncrement: true });
@@ -1707,7 +1707,7 @@ store.put("b", 3); // Will use key 3
 store.put("c"); // Will get key 4
 store.put("d", -10); // Will use key -10
 store.put("e"); // Will get key 5
-store.put("f", 6.00001); // Will use key 6.0001
+store.put("f", 6.00001); // Will use key 6.00001
 store.put("g"); // Will get key 7
 store.put("f", 8.9999); // Will use key 8.9999
 store.put("g"); // Will get key 9
