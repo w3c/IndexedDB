@@ -1725,16 +1725,20 @@ consistent since rollbacks that happen due to crash never has a chance
 to commit the increased key generator value.
 
 ```js
-db.createObjectStore("store", { autoIncrement: true });
-trans1 = db.transaction(["store"], "readwrite");
-store_t1 = trans1.objectStore("store");
+// Start after the upgrade that created a fresh "store" with autoIncrement: true.
+const trans1 = db.transaction(["store"], "readwrite");
+const store_t1 = trans1.objectStore("store");
 store_t1.put("a"); // Will get key 1
-store_t1.put("b"); // Will get key 2
-trans1.abort();
-trans2 = db.transaction(["store"], "readwrite");
-store_t2 = trans2.objectStore("store");
-store_t2.put("c"); // Will get key 1
-store_t2.put("d"); // Will get key 2
+store_t1.put("b").onsuccess = function() {
+  // Both puts have succeeded with keys 1 and 2.
+  trans1.abort();
+};
+trans1.onabort = function() {
+  const trans2 = db.transaction(["store"], "readwrite");
+  const store_t2 = trans2.objectStore("store");
+  store_t2.put("c"); // Will get key 1
+  store_t2.put("d"); // Will get key 2
+};
 ```
 </div>
 
