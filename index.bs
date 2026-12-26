@@ -5617,11 +5617,21 @@ To <dfn>fire an error event</dfn> at a |request|, run these steps:
         NOTE:
           The [=/transaction=] is made [=transaction/inactive=] so that getters or other side effects triggered by the cloning operation are unable to make additional requests against the transaction.
 
-  1. Let |serialized| be [=ECMAScript/?=] [$StructuredSerializeForStorage$](|value|).
+  1. Let |thrown| be null.
 
-  1. Let |clone| be [=ECMAScript/?=] [$StructuredDeserialize$](|serialized|, |targetRealm|).
+  1. Let |clone| be null.
+
+  1. [=Try=] the following steps:
+
+      1. Let |serialized| be [$StructuredSerializeForStorage$](|value|).
+
+      1. Let |clone| be [$StructuredDeserialize$](|serialized|, |targetRealm|).
+
+  1. If the above steps threw, set |thrown| to the thrown error.
 
   1. Set |transaction|'s [=transaction/state=] to [=transaction/active=].
+
+  1. If |thrown| is not null, rethrow |thrown|.
 
   1. Return |clone|.
 
